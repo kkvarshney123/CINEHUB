@@ -46,8 +46,8 @@ function Watchlist({ watchlist, setwatchlist, handleremovewatchlist }) {
               onClick={() => handlefilter(genre)}
               className={
                 currgenre == genre
-                  ? " flex justify-center items-center mx-4 h-[3rem] w-[9rem] bg-blue-400 rounded-xl text-white font-bold"
-                  : "flex justify-center items-center mx-4 h-[3rem] w-[9rem] bg-gray-400/50 rounded-xl text-white font-bold mx-4"
+                  ? " flex justify-center items-center mx-4 h-[3rem] w-[9rem] m-4 bg-blue-400 rounded-xl text-white font-bold"
+                  : "flex justify-center items-center mx-4 h-[3rem] w-[9rem] m-4 bg-gray-400/50 rounded-xl text-white font-bold "
               }
             >
               {genre}

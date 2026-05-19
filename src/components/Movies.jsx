@@ -6,6 +6,8 @@ import Pagination from "./Pagination";
 function Movies({ handleaddwatchlist, handleremovewatchlist, watchlist }) {
   const [movies, setmovies] = useState([]);
   const [pageno, setpageno] = useState(1);
+  const [loading, setloading] = useState(true);
+  const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
   const handleprev = () => {
     if (pageno == 1) {
@@ -20,14 +22,24 @@ function Movies({ handleaddwatchlist, handleremovewatchlist, watchlist }) {
   };
 
   useEffect(() => {
+    setloading(true);
+    if (!apiKey) {
+      console.error(
+        "Missing VITE_TMDB_API_KEY. Add it to .env and restart the dev server."
+      );
+      setloading(false);
+      return;
+    }
+
     axios
       .get(
-        `https://api.themoviedb.org/3/movie/popular?api_key=454cfb75b9e43a3bc3097b0fcc02ebb9&language=en-US&page=${pageno}`
+        `https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}&language=en-US&page=${pageno}`
       )
       .then((res) => {
         setmovies(res.data.results);
+        setloading(false);
       });
-  }, [pageno]);
+  }, [pageno, apiKey]);
   return (
     <>
       <div className="p-4 ">
@@ -35,19 +47,30 @@ function Movies({ handleaddwatchlist, handleremovewatchlist, watchlist }) {
       </div>
 
       <div className="flex flex-row flex-wrap justify-around gap-1">
-        {movies.map((movieobj) => {
-          return (
-            <Moviecard
-              key={movieobj.id}
-              watchlist={watchlist}
-              movieobj={movieobj}
-              poster_path={movieobj.poster_path}
-              name={movieobj.original_title}
-              handleaddwatchlist={handleaddwatchlist}
-              handleremovewatchlist={handleremovewatchlist}
-            />
-          );
-        })}
+        {loading ? (
+          <>
+            {[...Array(8)].map((_, index) => (
+              <div
+                key={index}
+                className="h-[40vh] w-[200px] bg-gray-700 rounded-xl animate-pulse"
+              ></div>
+            ))}
+          </>
+        ) : (
+          movies.map((movieobj) => {
+            return (
+              <Moviecard
+                key={movieobj.id}
+                watchlist={watchlist}
+                movieobj={movieobj}
+                poster_path={movieobj.poster_path}
+                name={movieobj.original_title}
+                handleaddwatchlist={handleaddwatchlist}
+                handleremovewatchlist={handleremovewatchlist}
+              />
+            );
+          })
+        )}
       </div>
       <Pagination
         pageno={pageno}
